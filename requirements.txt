@@ -61,7 +61,7 @@ mdisky
 
 ### googletrans==4.0.0-rc1 ###
 python-decouple
-ytthumb
+YTThumb==1.4.6
 YoutubeTags
 
 beautifulsoup4
