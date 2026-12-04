@@ -18,4 +18,5 @@ async def media(bot, message):
     media.file_type = file_type
     media.caption = message.caption
     print("FILE NAME RECEIVED:", media.file_name)
+    print("CAPTION RECEIVED:", message.caption.html if message.caption else "NO CAPTION")
     await save_file(media)
