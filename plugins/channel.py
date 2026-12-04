@@ -17,4 +17,5 @@ async def media(bot, message):
 
     media.file_type = file_type
     media.caption = message.caption
+    print("FILE NAME RECEIVED:", media.file_name)
     await save_file(media)
