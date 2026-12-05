@@ -59,28 +59,30 @@ async def save_file(media, source_chat_id=None, source_message_id=None):
         return False, 2
     else:
         try:
-            await file.commit()
-        except DuplicateKeyError:      
+            await file.commit()      
+        
+        except DuplicateKeyError:
             logger.warning(
                 f'{getattr(media, "file_name", "NO_FILE")} is already saved in database'
             )
+
             if source_chat_id is not None and source_message_id is not None:
+                update_data = {
+                    "source_chat_id": source_chat_id,
+                    "source_message_id": source_message_id
+                }
+
+                if media.caption:
+                    update_data["file_name"] = file_name
+                    update_data["caption"] = media.caption.html
+
                 await db[COLLECTION_NAME].update_one(
-                    {
-                        "_id": file_id,
-                        "$or": [
-                            {"source_chat_id": None},
-                            {"source_message_id": None}
-                        ]   
-                    },
-                    {
-                        "$set": {
-                            "source_chat_id": source_chat_id,
-                            "source_message_id": source_message_id
-                        }         
-                    }
-                )    
+                    {"_id": file_id},
+                    {"$set": update_data}
+                )
+
             return False, 0
+
         else:
             logger.info(f'{getattr(media, "file_name", "NO_FILE")} is saved to database')
             return True, 1
