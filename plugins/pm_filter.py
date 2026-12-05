@@ -934,7 +934,7 @@ async def cb_handler(client: Client, query: CallbackQuery):
         if not files_:
             return await query.answer('Nᴏ sᴜᴄʜ ғɪʟᴇ ᴇxɪsᴛ.')
         files = files_[0]
-        title = files.file_name
+        title = re.sub(r'<[^>]+>', '', files.caption).strip() if files.caption else files.file_name
         size = get_size(files.file_size)
         f_caption = files.caption
         print("SEND FILE NAME:", files.file_name)
