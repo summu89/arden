@@ -27,13 +27,15 @@ class Media(Document):
     file_type = fields.StrField(allow_none=True)
     mime_type = fields.StrField(allow_none=True)
     caption = fields.StrField(allow_none=True)
+    source_chat_id = fields.IntField(allow_none=True)
+    source_message_id = fields.IntField(allow_none=True)
 
     class Meta:
         indexes = ('$file_name', )
         collection_name = COLLECTION_NAME
 
 
-async def save_file(media):
+async def save_file(media, source_chat_id=None, source_message_id=None):
     """Save file in database"""
 
     # TODO: Find better way to get same file_id for same media to avoid duplicates
@@ -49,6 +51,8 @@ async def save_file(media):
             file_type=media.file_type,
             mime_type=media.mime_type,
             caption=media.caption.html if media.caption else None,
+            source_chat_id=source_chat_id,
+            source_message_id=source_message_id
         )
     except ValidationError:
         logger.exception('Error occurred while saving file in database')
@@ -60,7 +64,22 @@ async def save_file(media):
             logger.warning(
                 f'{getattr(media, "file_name", "NO_FILE")} is already saved in database'
             )
-
+            if source_chat_id is not None and source_message_id is not None:
+                await db[COLLECTION_NAME].update_one(
+                    {
+                        "_id": file_id,
+                        "$or": [
+                            {"source_chat_id": None},
+                            {"source_message_id": None}
+                        ]   
+                    },
+                    {
+                        "$set": {
+                            "source_chat_id": source_chat_id,
+                            "source_message_id": source_message_id
+                        }         
+                    }
+                )    
             return False, 0
         else:
             logger.info(f'{getattr(media, "file_name", "NO_FILE")} is saved to database')
