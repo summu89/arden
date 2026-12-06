@@ -183,3 +183,64 @@ async def index_files_to_db(lst_msg_id, chat, msg, bot):
             await msg.edit(f'Error: {e}')
         else:
             await msg.edit(f'Succesfully saved <code>{total_files}</code> to dataBase!\nDuplicate Files Skipped: <code>{duplicate}</code>\nDeleted Messages Skipped: <code>{deleted}</code>\nNon-Media messages skipped: <code>{no_media + unsupported}</code>(Unsupported Media - `{unsupported}` )\nErrors Occurred: <code>{errors}</code>')
+
+@Client.on_message(filters.command("reindexone") & filters.user(ADMINS))
+async def reindex_one_message(bot, message):
+    if lock.locked():
+        return await message.reply(
+            "Please wait until the current indexing process is complete."
+        )
+
+    args = message.text.split()
+
+    if len(args) != 3:
+        return await message.reply(
+            "Use: /reindexone CHANNEL_ID MESSAGE_ID"
+        )
+
+    try:
+        chat_id = int(args[1])
+        message_id = int(args[2])
+
+        source_message = await bot.get_messages(chat_id, message_id)
+
+        if source_message.empty or not source_message.media:
+            return await message.reply("No media found in that post.")
+
+        if source_message.media not in [
+            enums.MessageMediaType.VIDEO,
+            enums.MessageMediaType.AUDIO,
+            enums.MessageMediaType.DOCUMENT
+        ]:
+            return await message.reply("Unsupported media type.")
+
+        media = getattr(
+            source_message,
+            source_message.media.value,
+            None
+        )
+
+        if not media:
+            return await message.reply("Could not read the media.")
+
+        media.file_type = source_message.media.value
+        media.caption = source_message.caption
+
+        saved, status = await save_file(
+            media,
+            source_chat_id=source_message.chat.id,
+            source_message_id=source_message.id
+        )
+
+        if saved:
+            await message.reply("One post indexed successfully.")
+        elif status == 0:
+            await message.reply(
+                "One existing database record was refreshed."
+            )
+        else:
+            await message.reply("Could not update the database record.")
+
+    except Exception as e:
+        logger.exception(e)
+        await message.reply(f"Error: {e}")
