@@ -87,7 +87,45 @@ async def save_file(media, source_chat_id=None, source_message_id=None):
             logger.info(f'{getattr(media, "file_name", "NO_FILE")} is saved to database')
             return True, 1
 
+def expand_search_aliases(query):
+    language_aliases = {
+        "mal": r"(?:MAL|Malayalam)",
+        "malayalam": r"(?:MAL|Malayalam)",
+        "tam": r"(?:TAM|Tamil)",
+        "tamil": r"(?:TAM|Tamil)",
+        "tel": r"(?:TEL|Telugu)",
+        "telugu": r"(?:TEL|Telugu)",
+        "kan": r"(?:KAN|Kannada)",
+        "kannada": r"(?:KAN|Kannada)",
+        "hin": r"(?:HIN|Hindi)",
+        "hindi": r"(?:HIN|Hindi)",
+        "tur": r"(?:TUR|Turkish)",
+        "turkish": r"(?:TUR|Turkish)"
+    }
 
+    def replace_season(match):
+        number = match.group(1) or match.group(2)
+        return rf"(?:S0?{number}(?:[\s._-]*E\d+)?|Season[\s._-]*0?{number})"
+
+    query = re.sub(
+        r"(?<!\w)(?:S0?(\d{1,2})|Season[\s._-]*0?(\d{1,2}))(?!\d)",
+        replace_season,
+        query,
+        flags=re.IGNORECASE
+    )
+
+    pattern = r"(?<!\w)(" + "|".join(
+        sorted(language_aliases, key=len, reverse=True)
+    ) + r")(?!\w)"
+
+    query = re.sub(
+        pattern,
+        lambda match: language_aliases[match.group(1).lower()],
+        query,
+        flags=re.IGNORECASE
+    )
+
+    return query
 
 async def get_search_results(chat_id, query, file_type=None, max_results=10, offset=0, filter=False):
     """For given query return (results, next_offset)"""
@@ -106,6 +144,7 @@ async def get_search_results(chat_id, query, file_type=None, max_results=10, off
             else:
                 max_results = int(MAX_B_TN)
     query = query.strip()
+    query = expand_search_aliases(query)
     #if filter:
         #better ?
         #query = query.replace(' ', r'(\s|\.|\+|\-|_)')
