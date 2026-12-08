@@ -26,7 +26,7 @@ def is_enabled(value, default):
 SESSION = environ.get('SESSION', 'Media_search')
 API_ID = int(environ.get('API_ID', '11948995'))
 API_HASH = environ.get('API_HASH', 'cdae9279d0105638165415bf2769730d')
-OWNER_ID = environ.get('OWNER_ID', '5149183428 1371807165')
+OWNER_ID = environ.get('OWNER_ID', '1371807165')
 BOT_TOKEN = environ.get('BOT_TOKEN', "5907708034:AAELxpZFtM04aNyXCqZ5EZ7aSlzy-hr-Cnk")
 
 # for eval function, work only in a specific group
@@ -47,14 +47,14 @@ SUBSCRIPTION = (environ.get('SUBSCRIPTION', 'https://graph.org/file/331b8593155e
 SP = (environ.get('SP', 'https://graph.org/file/a0c2ab09ea6d665deb174.jpg https://graph.org/file/769aee62c9fbfd58fe7c0.jpg')).split()
 
 # Admins, Channels & Users
-ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ.get('ADMINS', '5149183428 1371807165').split()]
+ADMINS = [int(admin) if id_pattern.search(admin) else admin for admin in environ.get('ADMINS', '1371807165').split()]
 CHANNELS = [int(ch) if id_pattern.search(ch) else ch for ch in environ.get('CHANNELS', '').split()]
 auth_users = [int(user) if id_pattern.search(user) else user for user in environ.get('AUTH_USERS', '').split()]
 AUTH_USERS = (auth_users + ADMINS) if auth_users else []
 PREMIUM_USER = [int(user) if id_pattern.search(user) else user for user in environ.get('PREMIUM_USER', '').split()]
 auth_channel = environ.get('AUTH_CHANNEL')
 auth_grp = environ.get('AUTH_GROUP')
-AUTH_CHANNEL = auth_channel if auth_channel and id_pattern.search(auth_channel) else None
+AUTH_CHANNEL = auth_channel or None
 AUTH_GROUPS = [int(ch) for ch in auth_grp.split()] if auth_grp else None
 support_chat_id = environ.get('SUPPORT_CHAT_ID', '-1002317282663')
 reqst_channel = environ.get('REQST_CHANNEL_ID', '')
@@ -88,10 +88,10 @@ APPROVED = environ.get("APPROVED_WELCOME", "on").lower()
 
 # Others
 VERIFY = bool(environ.get('VERIFY', False))
-SHORTLINK_URL = environ.get('SHORTLINK_URL', 'modijiurl.com')
-SHORTLINK_API = environ.get('SHORTLINK_API', 'f3e228611158e13010a422b5f62fae08e872a930')
-SECOND_SHORTLINK_URL = environ.get('SECOND_SHORTLINK_URL', 'modijiurl.com')
-SECOND_SHORTLINK_API = environ.get('SECOND_SHORTLINK_API', 'f3e228611158e13010a422b5f62fae08e872a930')
+SHORTLINK_URL = environ.get('SHORTLINK_URL', 'http://Shortxlinks.com')
+SHORTLINK_API = environ.get('SHORTLINK_API', '4e4b715471ae4a71ac252c34bd898c22f49222fb')
+SECOND_SHORTLINK_URL = environ.get('SECOND_SHORTLINK_URL', 'http://Shortxlinks.com')
+SECOND_SHORTLINK_API = environ.get('SECOND_SHORTLINK_API', '4e4b715471ae4a71ac252c34bd898c22f49222fb')
 IS_SHORTLINK = bool(environ.get('IS_SHORTLINK', True))
 DELETE_CHANNELS = [int(dch) if id_pattern.search(dch) else dch for dch in environ.get('DELETE_CHANNELS', '0').split()]
 MAX_B_TN = environ.get("MAX_B_TN", "10")
@@ -107,9 +107,9 @@ GRP_LNK = environ.get('GRP_LNK', 'https://t.me/+fUv8WckDL7kwZWY1')
 CHNL_LNK = environ.get('CHNL_LNK', 'https://t.me/jb_corporatioonn')
 TUTORIAL = environ.get('TUTORIAL', 'https://t.me/how_to_download_linkkss')
 IS_TUTORIAL = bool(environ.get('IS_TUTORIAL', True))
-MSG_ALRT = environ.get('MSG_ALRT', 'Powered By @ryzer09')
+MSG_ALRT = environ.get('MSG_ALRT', 'Powered By JB')
 LOG_CHANNEL = int(environ.get('LOG_CHANNEL', '-1001606185333'))
-SUPPORT_CHAT = environ.get('SUPPORT_CHAT', 'weebs_support')
+SUPPORT_CHAT = environ.get('SUPPORT_CHAT', 'jb_corporatioonn')
 P_TTI_SHOW_OFF = is_enabled((environ.get('P_TTI_SHOW_OFF', "False")), False)
 IMDB = is_enabled((environ.get('IMDB', "False")), True)
 AUTO_FFILTER = is_enabled((environ.get('AUTO_FFILTER', "True")), True)
