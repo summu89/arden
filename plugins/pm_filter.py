@@ -352,10 +352,13 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
                 f"⚠️ ʜᴇʟʟᴏ{query.from_user.first_name},\nᴛʜɪꜱ ɪꜱ ɴᴏᴛ ʏᴏᴜʀ ᴍᴏᴠɪᴇ ʀᴇQᴜᴇꜱᴛ,\nʀᴇQᴜᴇꜱᴛ ʏᴏᴜʀ'ꜱ...",
                 show_alert=True,
             )
+    
     except:
+
         pass
 
     _, key = query.data.split("#")
+
 
     search = BUTTONS.get(key) or FRESH.get(key)
 
@@ -364,7 +367,7 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
             "Search expired. Please search again.",
             show_alert=True
         )
-
+    await query.answer("Checking available languages...")
     search_text = search.replace("_", " ")
     found_languages = set()
     offset = 0
@@ -396,10 +399,10 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
         offset = next_offset
 
     if not found_languages:
-        return await query.answer(
-            "No language tags found in this season's files.",
-            show_alert=True
+        await query.message.reply_text(
+            "No language tags found in these files."
         )
+        return
 
     btn = []
 
@@ -467,8 +470,12 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
     ]
 
     if lang == "homepage":
-        tags_to_remove = list(LANGUAGES) + list(QUALITIES) + audio_types
-
+        tags_to_remove = (
+            list(LANGUAGES)
+            + list(QUALITIES)
+            + audio_types
+            + list(SEASONS)
+        )
     elif lang.lower() in audio_types:
         tags_to_remove = audio_types
 
@@ -504,16 +511,19 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
             )
     except:
         pass
+
+    await query.answer("Applying filter...")
+
     BUTTONS[key] = search
 
     files, offset, total_results = await get_search_results(
         chat_id, search, offset=0, filter=True
     )
     if not files:
-        return await query.answer(
-            "❌ 𝗡𝗼 𝗙𝗶𝗹𝗲 𝗪𝗲𝗿𝗲 𝗙𝗼𝘂𝗻𝗱 ❌",
-            show_alert=True
+        await query.message.reply_text(
+            "❌ 𝗡𝗼 𝗙𝗶𝗹𝗲 𝗪𝗲𝗿𝗲 𝗙𝗼𝘂𝗻𝗱 ❌"
         )
+        return
 
     temp.GETALL[key] = files
     settings = await get_settings(chat_id)
@@ -602,7 +612,7 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
         except MessageNotModified:
             pass
 
-    await query.answer()
+
 
     
     
@@ -626,14 +636,14 @@ async def seasons_cb_handler(client: Client, query: CallbackQuery):
     #     search = BUTTONS.get(key)
     #     BUTTONS[key+"2"] = search
     
-    search = FRESH.get(key)
-    BUTTONS[key] = None
+    search = BUTTONS.get(key) or FRESH.get(key)
     search = search.replace(' ', '_')
     btn = []
 
     search_text = search.replace("_", " ")
 
-    
+    await query.answer("Checking available seasons...")
+
     offset = 0
     found_seasons = set()
 
@@ -687,7 +697,7 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
     _, seas, key = query.data.split("#")
     curr_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
 
-    search = FRESH.get(key)
+    search = BUTTONS.get(key) or FRESH.get(key)
     if not search:
         return await query.answer("Search expired. Please search again.", show_alert=True)
 
@@ -713,6 +723,8 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
     except:
         pass
 
+    await query.answer("Applying season filter...")
+
     BUTTONS[key] = search
     BUTTONS0[key] = search
     BUTTONS1[key] = search
@@ -723,8 +735,10 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
     )
 
     if not files:
-        return await query.answer("No files found for this season.", show_alert=True)
-
+        await query.message.reply_text(
+            "No files found for this season."
+        )
+        return
     temp.GETALL[key] = files
     settings = await get_settings(chat_id)
     pre = 'filep' if settings['file_secure'] else 'file'
@@ -744,6 +758,7 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
 
     btn.insert(0, [
         InlineKeyboardButton("QUALITY", callback_data=f"qualities#{key}"),
+        InlineKeyboardButton("AUDIO", callback_data=f"audios#{key}"),
         InlineKeyboardButton("LANGUAGES", callback_data=f"languages#{key}"),
         InlineKeyboardButton("SEASONS", callback_data=f"seasons#{key}")
     ])
@@ -799,7 +814,7 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
         except MessageNotModified:
             pass
 
-    await query.answer()
+    
 
     
 
@@ -824,6 +839,8 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
             "Search expired. Please search again.",
             show_alert=True
         )
+
+    await query.answer("Checking available qualities...")
 
     search_text = search.replace("_", " ")
     found_qualities = set()
@@ -852,10 +869,10 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
         offset = next_offset
 
     if not found_qualities:
-        return await query.answer(
-            "No quality tags found in this season's files.",
-            show_alert=True
+        await query.message.reply_text(
+            "No quality tags found in this season's files."
         )
+        return
 
     available_qualities = [
         quality for quality in QUALITIES
@@ -906,7 +923,6 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
 
 @Client.on_callback_query(filters.regex(r"^audios#"))
 async def audios_cb_handler(client: Client, query: CallbackQuery):
-
     try:
         if int(query.from_user.id) not in [
             query.message.reply_to_message.from_user.id, 0
@@ -921,12 +937,14 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
     _, key = query.data.split("#")
 
     search = BUTTONS.get(key) or FRESH.get(key)
-
     if not search:
         return await query.answer(
             "Search expired. Please search again.",
             show_alert=True
         )
+
+    # Acknowledge immediately to prevent QUERY_ID_INVALID.
+    await query.answer("Checking audio options...")
 
     search_text = search.replace("_", " ")
 
@@ -960,10 +978,10 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
         offset = next_offset
 
     if not found_audio:
-        return await query.answer(
-            "No audio tags found in these files.",
-            show_alert=True
+        await query.message.reply_text(
+            "No audio tags found in these files."
         )
+        return
 
     btn = []
 
@@ -994,7 +1012,6 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
         InlineKeyboardMarkup(btn)
     )
 
-    await query.answer()
 
                 
 @Client.on_callback_query()
