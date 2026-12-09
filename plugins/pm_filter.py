@@ -1,4 +1,4 @@
-# Kanged From @team_netflix
+# Kanged From @jb_corporatioonn
 import asyncio
 import re
 import ast
@@ -205,26 +205,24 @@ async def next_page(bot, query):
             for file in files
         ]
 
-        btn.insert(0, 
-            [
-                InlineKeyboardButton(f'ǫᴜᴀʟɪᴛʏ', callback_data=f"qualities#{key}"),
-                InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-                InlineKeyboardButton("sᴇᴀsᴏɴs",  callback_data=f"seasons#{key}")
-            ]
-        )
+        btn.insert(0, [
+            InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
+            InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
+            InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
+            InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
+        ])
         btn.insert(0, [
             InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
             InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
         ])
     else:
         btn = []
-        btn.insert(0, 
-            [
-                InlineKeyboardButton(f'ǫᴜᴀʟɪᴛʏ', callback_data=f"qualities#{key}"),
-                InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-                InlineKeyboardButton("sᴇᴀsᴏɴs",  callback_data=f"seasons#{key}")
-            ]
-        )
+        btn.insert(0, [
+        InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
+        InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
+        InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
+        InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
+        ])
         btn.insert(0, [
             InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
             InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
@@ -356,137 +354,244 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
             )
     except:
         pass
+
     _, key = query.data.split("#")
-    # if BUTTONS.get(key+"1")!=None:
-    #     search = BUTTONS.get(key+"1")
-    # else:
-    #     search = BUTTONS.get(key)
-    #     BUTTONS[key+"1"] = search
-    search = FRESH.get(key)
-    search = search.replace(' ', '_')
+
+    search = BUTTONS.get(key) or FRESH.get(key)
+
+    if not search:
+        return await query.answer(
+            "Search expired. Please search again.",
+            show_alert=True
+        )
+
+    search_text = search.replace("_", " ")
+    found_languages = set()
+    offset = 0
+
+    while True:
+        files, next_offset, _ = await get_search_results(
+            query.message.chat.id,
+            search_text,
+            offset=offset,
+            filter=True
+        )
+
+        for file in files:
+            name = f"{file.file_name or ''} {file.caption or ''}"
+
+            for language in LANGUAGES:
+                pattern = (
+                    r"(?<![a-z])"
+                    + re.escape(language)
+                    + r"(?![a-z])"
+                )
+
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_languages.add(language)
+
+        if not next_offset:
+            break
+
+        offset = next_offset
+
+    if not found_languages:
+        return await query.answer(
+            "No language tags found in this season's files.",
+            show_alert=True
+        )
+
     btn = []
-    for i in range(0, len(LANGUAGES)-1, 2):
-        btn.append([
+
+    available_languages = sorted(found_languages)
+
+    for i in range(0, len(available_languages), 2):
+        row = [
             InlineKeyboardButton(
-                text=LANGUAGES[i].title(),
-                callback_data=f"fl#{LANGUAGES[i].lower()}#{key}"
-            ),
-            InlineKeyboardButton(
-                text=LANGUAGES[i+1].title(),
-                callback_data=f"fl#{LANGUAGES[i+1].lower()}#{key}"
-            ),
-        ])
+                text=available_languages[i].title(),
+                callback_data=f"fl#{available_languages[i].lower()}#{key}"
+            )
+        ]
+
+        if i + 1 < len(available_languages):
+            row.append(
+                InlineKeyboardButton(
+                    text=available_languages[i + 1].title(),
+                    callback_data=f"fl#{available_languages[i + 1].lower()}#{key}"
+                )
+            )
+
+        btn.append(row)
 
     btn.insert(
         0,
         [
             InlineKeyboardButton(
-                text="👇 𝖲𝖾𝗅𝖾𝖼𝗍 𝖸𝗈𝗎𝗋 𝖫𝖺𝗇𝗀𝗎𝖺𝗀𝖾𝗌 👇", callback_data="ident"
+                text="👇 𝖲𝖾𝗅𝖾𝖼𝗍 𝖸𝗈𝗎𝗋 𝖫𝖺𝗇𝗀𝗎𝖺𝗀𝖾 👇",
+                callback_data="ident"
             )
         ],
     )
-    req = query.from_user.id
-    offset = 0
-    btn.append([InlineKeyboardButton(text="↭ ʙᴀᴄᴋ ᴛᴏ ꜰɪʟᴇs ​↭", callback_data=f"fl#homepage#{key}")])
 
-    await query.edit_message_reply_markup(InlineKeyboardMarkup(btn))
-    
+    btn.append([
+        InlineKeyboardButton(
+            text="↭ ʙᴀᴄᴋ ᴛᴏ ꜰɪʟᴇs ↭",
+            callback_data=f"fl#homepage#{key}"
+        )
+    ])
+
+    await query.edit_message_reply_markup(
+        InlineKeyboardMarkup(btn)
+    )
 
 @Client.on_callback_query(filters.regex(r"^fl#"))
 async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
     _, lang, key = query.data.split("#")
     curr_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
-    search = FRESH.get(key)
+
+    search = BUTTONS.get(key) or FRESH.get(key)
+
+    if not search:
+        return await query.answer(
+            "Search expired. Please search again.",
+            show_alert=True
+        )
+
     search = search.replace("_", " ")
-    baal = lang in search
-    if baal:
-        search = search.replace(lang, "")
+
+   
+    audio_types = [
+        "single audio",
+        "dual audio",
+        "multi audio"
+    ]
+
+    if lang == "homepage":
+        tags_to_remove = list(LANGUAGES) + list(QUALITIES) + audio_types
+
+    elif lang.lower() in audio_types:
+        tags_to_remove = audio_types
+
+    elif lang.lower() in [q.lower() for q in QUALITIES]:
+        tags_to_remove = list(QUALITIES)
+
     else:
-        search = search
+        tags_to_remove = list(LANGUAGES)
+
+    for tag in tags_to_remove:
+        pattern = (
+            r"(?<![a-z0-9])"
+            + re.escape(tag.replace("_", " "))
+            + r"(?![a-z0-9])"
+        )
+        search = re.sub(
+            pattern, "", search, flags=re.IGNORECASE
+        )
+
+    search = re.sub(r"\s+", " ", search).strip()
+
+    if lang != "homepage":
+        search = f"{search} {lang}".strip()
+
     req = query.from_user.id
     chat_id = query.message.chat.id
     message = query.message
     try:
-        if int(req) not in [query.message.reply_to_message.from_user.id, 0]:
+        if int(req) not in [message.reply_to_message.from_user.id, 0]:
             return await query.answer(
                 f"⚠️ ʜᴇʟʟᴏ{query.from_user.first_name},\nᴛʜɪꜱ ɪꜱ ɴᴏᴛ ʏᴏᴜʀ ᴍᴏᴠɪᴇ ʀᴇQᴜᴇꜱᴛ,\nʀᴇQᴜᴇꜱᴛ ʏᴏᴜʀ'ꜱ...",
                 show_alert=True,
             )
     except:
         pass
-    if lang != "homepage":
-        search = f"{search} {lang}" 
     BUTTONS[key] = search
 
-    files, offset, total_results = await get_search_results(chat_id, search, offset=0, filter=True)
+    files, offset, total_results = await get_search_results(
+        chat_id, search, offset=0, filter=True
+    )
     if not files:
-        await query.answer("❌ 𝗡𝗼 𝗙𝗶𝗹𝗲 𝗪𝗲𝗿𝗲 𝗙𝗼𝘂𝗻𝗱 ❌", show_alert=1)
-        return
+        return await query.answer(
+            "❌ 𝗡𝗼 𝗙𝗶𝗹𝗲 𝗪𝗲𝗿𝗲 𝗙𝗼𝘂𝗻𝗱 ❌",
+            show_alert=True
+        )
+
     temp.GETALL[key] = files
-    settings = await get_settings(message.chat.id)
+    settings = await get_settings(chat_id)
     pre = 'filep' if settings['file_secure'] else 'file'
+
     if settings["button"]:
         btn = [
             [
                 InlineKeyboardButton(
-                    text=f"[{get_size(file.file_size)}] {file.file_name}", callback_data=f'{pre}#{file.file_id}'
-                ),
+                    text=f"[{get_size(file.file_size)}] {file.file_name}",
+                    callback_data=f'{pre}#{file.file_id}'
+                )
             ]
             for file in files
         ]
-        btn.insert(0, 
-            [
-                InlineKeyboardButton(f'ǫᴜᴀʟɪᴛʏ', callback_data=f"qualities#{key}"),
-                InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-                InlineKeyboardButton("sᴇᴀsᴏɴs",  callback_data=f"seasons#{key}")
-            ]
-        )
-        btn.insert(0, [
-            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
-            InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
-        ])
     else:
         btn = []
-        btn.insert(0, 
-            [
-                InlineKeyboardButton(f'ǫᴜᴀʟɪᴛʏ', callback_data=f"qualities#{key}"),
-                InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-                InlineKeyboardButton("sᴇᴀsᴏɴs",  callback_data=f"seasons#{key}")
-            ]
-        )
-        btn.insert(0, [
-            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
-            InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
-        ])
+
+    btn.insert(0, [
+        InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
+        InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
+        InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
+        InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
+    ])
+
+    btn.insert(0, [
+            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url="https://t.me/S_u_m_m_uu"),
+        InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
+    ])
+
+    try:
+        if settings['max_btn']:
+            page_size = 10
+        else:
+            page_size = int(MAX_B_TN)
+    except KeyError:
+        await save_group_settings(chat_id, 'max_btn', True)
+        page_size = 10
+
+    total_pages = math.ceil(total_results / page_size)
 
     if offset != "":
-        try:
-            if settings['max_btn']:
-                btn.append(
-                    [InlineKeyboardButton("ᴘᴀɢᴇ", callback_data="pages"), InlineKeyboardButton(text=f"1/{math.ceil(int(total_results)/10)}",callback_data="pages"), InlineKeyboardButton(text="ɴᴇxᴛ ➪",callback_data=f"next_{req}_{key}_{offset}")]
-                )
-    
-            else:
-                btn.append(
-                    [InlineKeyboardButton("ᴘᴀɢᴇ", callback_data="pages"), InlineKeyboardButton(text=f"1/{math.ceil(int(total_results)/int(MAX_B_TN))}",callback_data="pages"), InlineKeyboardButton(text="ɴᴇxᴛ ➪",callback_data=f"next_{req}_{key}_{offset}")]
-                )
-        except KeyError:
-            await save_group_settings(query.message.chat.id, 'max_btn', True)
-            btn.append(
-                [InlineKeyboardButton("ᴘᴀɢᴇ", callback_data="pages"), InlineKeyboardButton(text=f"1/{math.ceil(int(total_results)/10)}",callback_data="pages"), InlineKeyboardButton(text="ɴᴇxᴛ ➪",callback_data=f"next_{req}_{key}_{offset}")]
+        btn.append([
+            InlineKeyboardButton("ᴘᴀɢᴇ", callback_data="pages"),
+            InlineKeyboardButton(f"1/{total_pages}", callback_data="pages"),
+            InlineKeyboardButton(
+                "ɴᴇxᴛ ➪",
+                callback_data=f"next_{req}_{key}_{offset}"
             )
+        ])
     else:
-        btn.append(
-            [InlineKeyboardButton(text="ɴᴏ ᴍᴏʀ ᴘᴀɢᴇs ᴀᴠᴀɪʟᴀʙʟᴇ",callback_data="pages")]
-        )
+        btn.append([
+            InlineKeyboardButton(
+                "ɴᴏ ᴍᴏʀE ᴘᴀɢᴇs ᴀᴠᴀɪʟᴀʙʟᴇ",
+                callback_data="pages"
+            )
+        ])
     
     if not settings["button"]:
         cur_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
-        time_difference = timedelta(hours=cur_time.hour, minutes=cur_time.minute, seconds=(cur_time.second+(cur_time.microsecond/1000000))) - timedelta(hours=curr_time.hour, minutes=curr_time.minute, seconds=(curr_time.second+(curr_time.microsecond/1000000)))
+        time_difference = (
+            timedelta(hours=cur_time.hour, minutes=cur_time.minute,
+                      seconds=cur_time.second + cur_time.microsecond / 1000000)
+            - timedelta(hours=curr_time.hour, minutes=curr_time.minute,
+                        seconds=curr_time.second + curr_time.microsecond / 1000000)
+        )
         remaining_seconds = "{:.2f}".format(time_difference.total_seconds())
-        cap = await get_cap(settings, remaining_seconds, files, query, total_results, search)
+
+        cap = await get_cap(
+            settings, remaining_seconds, files, query, total_results, search
+        )
+
         try:
-            await query.message.edit_text(text=cap, reply_markup=InlineKeyboardMarkup(btn), disable_web_page_preview=True)
+            await message.edit_text(
+                text=cap,
+                reply_markup=InlineKeyboardMarkup(btn),
+                disable_web_page_preview=True
+            )
         except MessageNotModified:
             pass
     else:
@@ -496,7 +601,9 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
             )
         except MessageNotModified:
             pass
+
     await query.answer()
+
     
     
     
@@ -518,20 +625,47 @@ async def seasons_cb_handler(client: Client, query: CallbackQuery):
     # else:
     #     search = BUTTONS.get(key)
     #     BUTTONS[key+"2"] = search
+    
     search = FRESH.get(key)
     BUTTONS[key] = None
     search = search.replace(' ', '_')
     btn = []
-    for i in range(0, len(SEASONS)-1, 2):
+
+    search_text = search.replace("_", " ")
+
+    
+    offset = 0
+    found_seasons = set()
+
+    while True:
+        files, next_offset, _ = await get_search_results(
+            query.message.chat.id,
+            search_text,
+            offset=offset,
+            filter=True
+        )
+
+        for file in files:
+            name = f"{file.file_name or ''} {file.caption or ''}"
+            match = re.search(
+                r"(?i)(?:season[\s._-]*0?(\d{1,2})|(?<!\w)s0?(\d{1,2})(?!\d))",
+                name
+            )
+            if match:
+                season_number = int(match.group(1) or match.group(2))
+                found_seasons.add(season_number)
+
+        if not next_offset:
+            break
+
+        offset = next_offset
+
+    for season_number in sorted(found_seasons):
         btn.append([
             InlineKeyboardButton(
-                text=SEASONS[i].title(),
-                callback_data=f"fs#{SEASONS[i].lower()}#{key}"
-            ),
-            InlineKeyboardButton(
-                text=SEASONS[i+1].title(),
-                callback_data=f"fs#{SEASONS[i+1].lower()}#{key}"
-            ),
+                text=f"✨ SEASON {season_number}",
+                callback_data=f"fs#season {season_number}#{key}"
+            )
         ])
 
     btn.insert(
@@ -578,9 +712,7 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
 
     search = f"{search} {seas}".strip()
 
-    BUTTONS0[key] = search
-    BUTTONS1[key] = search
-    BUTTONS2[key] = search
+    BUTTONS[key] = search
 
     files, _, _ = await get_search_results(chat_id, search, max_results=10)
         
@@ -627,22 +759,128 @@ async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
     ])
     
     if not settings["button"]:
+
+@Client.on_callback_query(filters.regex(r"^fs#"))
+async def filter_seasons_cb_handler(client: Client, query: CallbackQuery):
+    _, seas, key = query.data.split("#")
+    curr_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
+
+    search = FRESH.get(key)
+    if not search:
+        return await query.answer("Search expired. Please search again.", show_alert=True)
+
+    search = search.replace("_", " ")
+    search = re.sub(
+        r"(?i)(?<!\w)(?:s0?\d{1,2}(?:[\s._-]*e\d{1,3})?|season[\s._-]*0?\d{1,2})(?!\d)",
+        "",
+        search
+    )
+    search = re.sub(r"\s+", " ", search).strip()
+    search = f"{search} {seas}".strip()
+
+    req = query.from_user.id
+    chat_id = query.message.chat.id
+    message = query.message
+
+    try:
+        if int(req) not in [message.reply_to_message.from_user.id, 0]:
+            return await query.answer(
+                f"⚠️ ʜᴇʟʟᴏ{query.from_user.first_name},\nᴛʜɪꜱ ɪꜱ ɴᴏᴛ ʏᴏᴜʀ ᴍᴏᴠɪᴇ ʀᴇQᴜᴇsᴛ",
+                show_alert=True
+            )
+    except:
+        pass
+
+    BUTTONS[key] = search
+    BUTTONS0[key] = search
+    BUTTONS1[key] = search
+    BUTTONS2[key] = search
+
+    files, next_offset, total_results = await get_search_results(
+        chat_id, search, offset=0, filter=True
+    )
+
+    if not files:
+        return await query.answer("No files found for this season.", show_alert=True)
+
+    temp.GETALL[key] = files
+    settings = await get_settings(chat_id)
+    pre = 'filep' if settings['file_secure'] else 'file'
+
+    btn = []
+
+    if settings["button"]:
+        btn = [
+            [
+                InlineKeyboardButton(
+                    text=f"[{get_size(file.file_size)}] {file.file_name}",
+                    callback_data=f'{pre}#{file.file_id}'
+                )
+            ]
+            for file in files
+        ]
+
+    btn.insert(0, [
+        InlineKeyboardButton("QUALITY", callback_data=f"qualities#{key}"),
+        InlineKeyboardButton("LANGUAGES", callback_data=f"languages#{key}"),
+        InlineKeyboardButton("SEASONS", callback_data=f"seasons#{key}")
+    ])
+
+    btn.insert(0, [
+        InlineKeyboardButton("PREMIUM", url="https://t.me/S_u_m_m_uu"),
+        InlineKeyboardButton("SEND ALL", callback_data=f"sendfiles#{key}")
+    ])
+
+    try:
+        page_size = 10 if settings['max_btn'] else int(MAX_B_TN)
+    except KeyError:
+        await save_group_settings(chat_id, 'max_btn', True)
+        page_size = 10
+
+    total_pages = math.ceil(total_results / page_size)
+
+    if next_offset != "":
+        btn.append([
+            InlineKeyboardButton("PAGE", callback_data="pages"),
+            InlineKeyboardButton(f"1/{total_pages}", callback_data="pages"),
+            InlineKeyboardButton(
+                "NEXT ➪",
+                callback_data=f"next_{req}_{key}_{next_offset}"
+            )
+        ])
+    else:
+        btn.append([
+            InlineKeyboardButton("PAGE", callback_data="pages"),
+            InlineKeyboardButton(f"1/{total_pages}", callback_data="pages")
+        ])
+
+    if not settings["button"]:
+        
         cur_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
         time_difference = timedelta(hours=cur_time.hour, minutes=cur_time.minute, seconds=(cur_time.second+(cur_time.microsecond/1000000))) - timedelta(hours=curr_time.hour, minutes=curr_time.minute, seconds=(curr_time.second+(curr_time.microsecond/1000000)))
         remaining_seconds = "{:.2f}".format(time_difference.total_seconds())
-        total_results = len(files)
+
         cap = await get_cap(settings, remaining_seconds, files, query, total_results, search)
         try:
-            await query.message.edit_text(text=cap, reply_markup=InlineKeyboardMarkup(btn), disable_web_page_preview=True)
+            await message.edit_text(
+                text=cap,
+                reply_markup=InlineKeyboardMarkup(btn),
+                disable_web_page_preview=True
+            )
         except MessageNotModified:
             pass
     else:
         try:
-            await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(btn))
+            await query.edit_message_reply_markup(
+                reply_markup=InlineKeyboardMarkup(btn)
+            )
         except MessageNotModified:
             pass
+
     await query.answer()
+
     
+
 @Client.on_callback_query(filters.regex(r"^qualities#"))
 async def qualities_cb_handler(client: Client, query: CallbackQuery):
 
@@ -654,42 +892,187 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
             )
     except:
         pass
+
     _, key = query.data.split("#")
-    # if BUTTONS.get(key+"1")!=None:
-    #     search = BUTTONS.get(key+"1")
-    # else:
-    #     search = BUTTONS.get(key)
-    #     BUTTONS[key+"1"] = search
-    search = FRESH.get(key)
-    search = search.replace(' ', '_')
+
+    search = BUTTONS.get(key) or FRESH.get(key)
+
+    if not search:
+        return await query.answer(
+            "Search expired. Please search again.",
+            show_alert=True
+        )
+
+    search_text = search.replace("_", " ")
+    found_qualities = set()
+    offset = 0
+
+    while True:
+        files, next_offset, _ = await get_search_results(
+            query.message.chat.id,
+            search_text,
+            offset=offset,
+            filter=True
+        )
+
+        for file in files:
+            name = f"{file.file_name or ''} {file.caption or ''}"
+
+            for quality in QUALITIES:
+                pattern = r"(?<![a-z0-9])" + re.escape(quality) + r"(?![a-z0-9])"
+
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_qualities.add(quality)
+
+        if not next_offset:
+            break
+
+        offset = next_offset
+
+    if not found_qualities:
+        return await query.answer(
+            "No quality tags found in this season's files.",
+            show_alert=True
+        )
+
+    available_qualities = [
+        quality for quality in QUALITIES
+        if quality in found_qualities
+    ]
+
     btn = []
-    for i in range(0, len(QUALITIES)-1, 2):
-        btn.append([
+
+    for i in range(0, len(available_qualities), 2):
+        row = [
             InlineKeyboardButton(
-                text=QUALITIES[i].title(),
-                callback_data=f"fl#{QUALITIES[i].lower()}#{key}"
-            ),
-            InlineKeyboardButton(
-                text=QUALITIES[i+1].title(),
-                callback_data=f"fl#{QUALITIES[i+1].lower()}#{key}"
-            ),
-        ])
+                text=available_qualities[i].title(),
+                callback_data=f"fl#{available_qualities[i].lower()}#{key}"
+            )
+        ]
+
+        if i + 1 < len(available_qualities):
+            row.append(
+                InlineKeyboardButton(
+                    text=available_qualities[i + 1].title(),
+                    callback_data=f"fl#{available_qualities[i + 1].lower()}#{key}"
+                )
+            )
+
+        btn.append(row)
 
     btn.insert(
         0,
         [
             InlineKeyboardButton(
-                text="⇊ ꜱᴇʟᴇᴄᴛ ʏᴏᴜʀ ǫᴜᴀʟɪᴛʏ ⇊", callback_data="ident"
+                text="⇊ ꜱᴇʟᴇᴄᴛ ʏᴏᴜʀ ǫᴜᴀʟɪᴛʏ ⇊",
+                callback_data="ident"
             )
-        ],
+        ]
     )
-    req = query.from_user.id
-    offset = 0
-    btn.append([InlineKeyboardButton(text="↭ ʙᴀᴄᴋ ᴛᴏ ꜰɪʟᴇs ​↭", callback_data=f"fl#homepage#{key}")])
 
-    await query.edit_message_reply_markup(InlineKeyboardMarkup(btn))
-    
-    #quality-end
+    btn.append([
+        InlineKeyboardButton(
+            text="↭ ʙᴀᴄᴋ ᴛᴏ ꜰɪʟᴇs ↭",
+            callback_data=f"fl#homepage#{key}"
+        )
+    ])
+
+    await query.edit_message_reply_markup(
+        InlineKeyboardMarkup(btn)
+    )
+
+
+@Client.on_callback_query(filters.regex(r"^audios#"))
+async def audios_cb_handler(client: Client, query: CallbackQuery):
+
+    try:
+        if int(query.from_user.id) not in [
+            query.message.reply_to_message.from_user.id, 0
+        ]:
+            return await query.answer(
+                "This is not your movie request.",
+                show_alert=True
+            )
+    except:
+        pass
+
+    _, key = query.data.split("#")
+
+    search = BUTTONS.get(key) or FRESH.get(key)
+
+    if not search:
+        return await query.answer(
+            "Search expired. Please search again.",
+            show_alert=True
+        )
+
+    search_text = search.replace("_", " ")
+
+    audio_types = {
+        "single audio": r"(?<![a-z0-9])single[\s._-]*audio(?![a-z0-9])",
+        "dual audio": r"(?<![a-z0-9])dual[\s._-]*audio(?![a-z0-9])",
+        "multi audio": r"(?<![a-z0-9])multi[\s._-]*audio(?![a-z0-9])"
+    }
+
+    found_audio = set()
+    offset = 0
+
+    while True:
+        files, next_offset, _ = await get_search_results(
+            query.message.chat.id,
+            search_text,
+            offset=offset,
+            filter=True
+        )
+
+        for file in files:
+            name = f"{file.file_name or ''} {file.caption or ''}"
+
+            for audio_name, pattern in audio_types.items():
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_audio.add(audio_name)
+
+        if not next_offset:
+            break
+
+        offset = next_offset
+
+    if not found_audio:
+        return await query.answer(
+            "No audio tags found in these files.",
+            show_alert=True
+        )
+
+    btn = []
+
+    for audio_name in audio_types:
+        if audio_name in found_audio:
+            btn.append([
+                InlineKeyboardButton(
+                    text=audio_name.title(),
+                    callback_data=f"fl#{audio_name}#{key}"
+                )
+            ])
+
+    btn.insert(0, [
+        InlineKeyboardButton(
+            text="⇊ SELECT YOUR AUDIO ⇊",
+            callback_data="ident"
+        )
+    ])
+
+    btn.append([
+        InlineKeyboardButton(
+            text="↭ BACK TO FILES ↭",
+            callback_data=f"fl#homepage#{key}"
+        )
+    ])
+
+    await query.edit_message_reply_markup(
+        InlineKeyboardMarkup(btn)
+    )
+
+    await query.answer()
 
                 
 @Client.on_callback_query()
@@ -2888,13 +3271,12 @@ async def auto_filter(client, msg, spoll=False):
     #         ]
     #         for file in files
     #     ]
-        btn.insert(0, 
-            [
-                InlineKeyboardButton(f'ǫᴜᴀʟɪᴛʏ', callback_data=f"qualities#{key}"),
-                InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇ", callback_data=f"languages#{key}"),
-                InlineKeyboardButton("ꜱᴇᴀꜱᴏɴ",  callback_data=f"seasons#{key}")
-            ]
-        )
+        btn.insert(0, [
+            InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
+            InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
+            InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
+            InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
+        ])
     # if ENABLE_SHORTLINK == True:
     #     btn.insert(0, [
     #         InlineKeyboardButton("Sᴛᴀʀᴛ Bᴏᴛ", url=f"https://telegram.me/{temp.U_NAME}"),
