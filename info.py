@@ -130,7 +130,31 @@ PUBLIC_FILE_STORE = is_enabled((environ.get('PUBLIC_FILE_STORE', "True")), True)
 
 QUALITIES = ["360p", "480p", "720p", "1080p", "1440p", "2160p"]
 
-LANGUAGES = ["malayalam", "tamil" ,"english", "hindi", "telugu", "kannada"]
+
+LANGUAGE_ALIASES = {
+    "hindi": ["hindi", "hin"],
+    "tamil": ["tamil", "tam"],
+    "telugu": ["telugu", "tel"],
+    "kannada": ["kannada", "kan"],
+    "malayalam": ["malayalam", "mal"],
+    "english": ["english", "eng"],
+    "korean": ["korean", "kor"],
+    "turkish": ["turkish", "tur"],
+    "bengali": ["bengali", "bangla", "ben", "ban"],
+    "punjabi": ["punjabi", "pun", "pan"],
+    "gujarati": ["gujarati", "guj"],
+    "marathi": ["marathi", "mar"],
+    "urdu": ["urdu", "urd"],
+    "japanese": ["japanese", "jpn", "jap"],
+    "chinese": ["chinese", "chi", "chn"],
+    "arabic": ["arabic", "ara"],
+    "spanish": ["spanish", "spa", "esp"],
+    "french": ["french", "fre", "fra"],
+    "indonesian": ["indonesian", "ind"],
+    "thai": ["thai", "tha"]
+}
+
+LANGUAGES = list(LANGUAGE_ALIASES.keys())
 
 SEASONS = ["season 1" , "season 2" , "season 3" , "season 4", "season 5" , "season 6" , "season 7" , "season 8" , "season 9" , "season 10"]
 
