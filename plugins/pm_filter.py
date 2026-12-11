@@ -44,6 +44,49 @@ BUTTONS1 = {}
 BUTTONS2 = {}
 SPELL_CHECK = {}
 FILTER_MODE = {}
+
+def build_arden_top_buttons(key):
+    return [
+        [
+            InlineKeyboardButton(
+                "✦ ᴘʀᴇᴍɪᴜᴍ ✦",
+                url="https://t.me/S_u_m_m_uu"
+            ),
+            InlineKeyboardButton(
+                "✧ sᴇɴᴅ ᴀʟʟ ✧",
+                callback_data=f"sendfiles#{key}"
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                "◈ Qᴜᴀʟɪᴛʏ",
+                callback_data=f"qualities#{key}"
+            ),
+            InlineKeyboardButton(
+                "◈ Aᴜᴅɪᴏ",
+                callback_data=f"audios#{key}"
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                "◈ Lᴀɴɢᴜᴀɢᴇs",
+                callback_data=f"languages#{key}"
+            ),
+            InlineKeyboardButton(
+                "◈ Sᴇᴀsᴏɴs",
+                callback_data=f"seasons#{key}"
+            )
+        ]
+    ]
+
+
+def build_arden_backup_button():
+    return [[
+        InlineKeyboardButton(
+            "⌂ Bᴀᴄᴋᴜᴘ Cʜᴀɴɴᴇʟ • JB Cᴏʀᴘᴏʀᴀᴛɪᴏɴ",
+            url="https://t.me/jb_corporatioonn"
+        )
+    ]]
 # ENABLE_SHORTLINK = ""
 
 @Client.on_message(filters.command('autofilter') & filters.user(ADMINS))
@@ -196,15 +239,21 @@ async def next_page(bot, query):
     settings = await get_settings(query.message.chat.id)
     pre = 'filep' if settings['file_secure'] else 'file'
     if settings['button']:
-        btn = [
+        btn = build_arden_top_buttons(key)
+
+        btn.extend([
             [
                 InlineKeyboardButton(
-                    text=f"[{get_size(file.file_size)}] {file.file_name}", callback_data=f'{pre}#{file.file_id}'
-                ),
+                    text=f"[{get_size(file.file_size)}] {file.file_name}",
+                    callback_data=f'{pre}#{file.file_id}'
+                )
             ]
             for file in files
-        ]
+        ])
 
+        
+    else:
+        btn = []
         btn.insert(0, [
             InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
             InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
@@ -212,19 +261,7 @@ async def next_page(bot, query):
             InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
         ])
         btn.insert(0, [
-            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
-            InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
-        ])
-    else:
-        btn = []
-        btn.insert(0, [
-        InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
-        InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
-        InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-        InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
-        ])
-        btn.insert(0, [
-            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url=f"https://t.me/S_u_m_m_uu"),
+            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url="https://t.me/S_u_m_m_uu"),
             InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
         ])
     try:
@@ -292,6 +329,8 @@ async def next_page(bot, query):
                     InlineKeyboardButton("ɴᴇxᴛ ➪", callback_data=f"next_{req}_{key}_{n_offset}")
                 ],
             )
+    if settings['button']:
+        btn.extend(build_arden_backup_button())        
     if not settings["button"]:
         cur_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
         time_difference = timedelta(hours=cur_time.hour, minutes=cur_time.minute, seconds=(cur_time.second+(cur_time.microsecond/1000000))) - timedelta(hours=curr_time.hour, minutes=curr_time.minute, seconds=(curr_time.second+(curr_time.microsecond/1000000)))
@@ -442,6 +481,7 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
             callback_data=f"fl#homepage#{key}"
         )
     ])
+    btn.extend(build_arden_backup_button())
 
     await query.edit_message_reply_markup(
         InlineKeyboardMarkup(btn)
@@ -542,17 +582,7 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
     else:
         btn = []
 
-    btn.insert(0, [
-        InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
-        InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
-        InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-        InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
-    ])
-
-    btn.insert(0, [
-            InlineKeyboardButton("ᴘʀᴇᴍɪᴜᴍ", url="https://t.me/S_u_m_m_uu"),
-        InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ", callback_data=f"sendfiles#{key}")
-    ])
+    btn = build_arden_top_buttons(key) + btn
 
     try:
         if settings['max_btn']:
@@ -581,6 +611,8 @@ async def filter_languages_cb_handler(client: Client, query: CallbackQuery):
                 callback_data="pages"
             )
         ])
+        
+    btn.extend(build_arden_backup_button())
     
     if not settings["button"]:
         cur_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
@@ -689,6 +721,7 @@ async def seasons_cb_handler(client: Client, query: CallbackQuery):
     req = query.from_user.id
     offset = 0
     btn.append([InlineKeyboardButton(text="↭ ʙᴀᴄᴋ ᴛᴏ ꜰɪʟᴇs ​↭", callback_data=f"next_{req}_{key}_{offset}")])
+    btn.extend(build_arden_backup_button())
 
     await query.edit_message_reply_markup(InlineKeyboardMarkup(btn))
 
@@ -915,6 +948,7 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
             callback_data=f"fl#homepage#{key}"
         )
     ])
+    btn.extend(build_arden_backup_button())
 
     await query.edit_message_reply_markup(
         InlineKeyboardMarkup(btn)
@@ -1007,6 +1041,7 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
             callback_data=f"fl#homepage#{key}"
         )
     ])
+    btn.extend(build_arden_backup_button())
 
     await query.edit_message_reply_markup(
         InlineKeyboardMarkup(btn)
@@ -3187,15 +3222,19 @@ async def auto_filter(client, msg, spoll=False):
     FRESH[key] = search
     temp.GETALL[key] = files
     temp.SHORT[message.from_user.id] = message.chat.id
+    
     if settings["button"]:
-        btn = [
+        btn = build_arden_top_buttons(key)
+        btn.extend([
             [
                 InlineKeyboardButton(
-                    text=f"[{get_size(file.file_size)}] {file.file_name}", callback_data=f'{pre}#{file.file_id}'
-                ),
+                    text=f"[{get_size(file.file_size)}] {file.file_name}",
+                    callback_data=f'{pre}#{file.file_id}'
+                )
             ]
             for file in files
-        ]
+        ])
+
     # else:
     #     btn = [
     #         [
@@ -3210,12 +3249,7 @@ async def auto_filter(client, msg, spoll=False):
     #         ]
     #         for file in files
     #     ]
-        btn.insert(0, [
-            InlineKeyboardButton("ǫᴜᴀʟɪᴛʏ", callback_data=f"qualities#{key}"),
-            InlineKeyboardButton("ᴀᴜᴅɪᴏ", callback_data=f"audios#{key}"),
-            InlineKeyboardButton("ʟᴀɴɢᴜᴀɢᴇs", callback_data=f"languages#{key}"),
-            InlineKeyboardButton("sᴇᴀsᴏɴs", callback_data=f"seasons#{key}")
-        ])
+        
     # if ENABLE_SHORTLINK == True:
     #     btn.insert(0, [
     #         InlineKeyboardButton("Sᴛᴀʀᴛ Bᴏᴛ", url=f"https://telegram.me/{temp.U_NAME}"),
@@ -3226,9 +3260,7 @@ async def auto_filter(client, msg, spoll=False):
     #     btn.insert(0, [
     #         InlineKeyboardButton('❗❗  ʜᴏᴡ ᴛᴏ ᴅᴏᴡɴʟᴏᴀᴅ  ❗❗', url="https://t.me/how_to_download_linkkss")
     #     ])
-        btn.insert(0, [
-            InlineKeyboardButton("sᴇɴᴅ ᴀʟʟ ғɪʟᴇs", callback_data=f"sendfiles#{key}")
-        ])
+        
     # if ENABLE_TUTORIAL == True:
     #     btn.insert(0, [
     #     InlineKeyboardButton("Hᴏᴡ ᴛᴏ Dᴏᴡɴʟᴏᴀᴅ⚡", url=await get_tutorial(message.chat.id))
@@ -3259,6 +3291,8 @@ async def auto_filter(client, msg, spoll=False):
         btn.append(
             [InlineKeyboardButton(text="ɴᴏ ᴍᴏʀᴇ ᴘᴀɢᴇꜱ ᴀᴠᴀɪʟᴀʙʟᴇ",callback_data="pages")]
         )
+    if settings["button"]:
+        btn.extend(build_arden_backup_button())
     imdb = await get_poster(search, file=(files[0]).file_name) if settings["imdb"] else None
     cur_time = datetime.now(pytz.timezone('Asia/Kolkata')).time()
     time_difference = timedelta(hours=cur_time.hour, minutes=cur_time.minute, seconds=(cur_time.second+(cur_time.microsecond/1000000))) - timedelta(hours=curr_time.hour, minutes=curr_time.minute, seconds=(curr_time.second+(curr_time.microsecond/1000000)))
@@ -3297,19 +3331,32 @@ async def auto_filter(client, msg, spoll=False):
             **locals()
         )
         if not settings["button"]:
-            cap+="<b>\n\n<u>📚 Requested Files 👇</u></b>\n"
+            cap += "<b>\n\n<u>📚 Requested Files 👇</u></b>\n"
             for file in files:
                 cap += f"<b>\n📁 <a href='https://telegram.me/{temp.U_NAME}?start=files_{file.file_id}'>[{get_size(file.file_size)}] {file.file_name}\n</a></b>"
+        else:
+            cap = (
+                "<b>✦ A R D E N  M O V I E  Z O N E ✦</b>\n\n"
+                + cap
+                + "\n\n<b>━━━━━━━━━━━━━━━━━━</b>\n"
+                + "<b>✦ POWERED BY JB CORPORATION ✦</b>\n\n"
+                + "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
+            )
     else:
         if settings["button"]:
-            cap = f"<b>Tʜᴇ Rᴇꜱᴜʟᴛꜱ Fᴏʀ ☞ {search}\n\nRᴇǫᴜᴇsᴛᴇᴅ Bʏ ☞ {message.from_user.mention}\n\nʀᴇsᴜʟᴛ sʜᴏᴡ ɪɴ ☞ {remaining_seconds} sᴇᴄᴏɴᴅs\n\nᴘᴏᴡᴇʀᴇᴅ ʙʏ ☞ : {message.chat.title} \n\n⚠️ ᴀꜰᴛᴇʀ 5 ᴍɪɴᴜᴛᴇꜱ ᴛʜɪꜱ ᴍᴇꜱꜱᴀɢᴇ ᴡɪʟʟ ʙᴇ ᴀᴜᴛᴏᴍᴀᴛɪᴄᴀʟʟʏ ᴅᴇʟᴇᴛᴇᴅ 🗑️\n\n</b>"
+            cap = (
+                "<b>✦ A R D E N  M O V I E  Z O N E ✦</b>\n\n"
+                f"<b>🎬 Results for:</b> {search}\n"
+                f"<b>📁 Total results:</b> {total_results}\n\n"
+                "<b>━━━━━━━━━━━━━━━━━━</b>\n"
+                "<b>✦ POWERED BY JB CORPORATION ✦</b>\n\n"
+                "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
+            )
         else:
-            # cap = f"<b>Hᴇʏ {message.from_user.mention}, Hᴇʀᴇ ɪs ᴛʜᴇ ʀᴇsᴜʟᴛ ғᴏʀ ʏᴏᴜʀ ᴏ̨ᴜᴇʀʏ {search} \n\n</b>"
             cap = f"<b>Hᴇʏ {message.from_user.mention}, Fᴏᴜɴᴅ {total_results} Rᴇsᴜʟᴛs ғᴏʀ Yᴏᴜʀ Qᴜᴇʀʏ {search}\n\n</b>"
-            cap+="<b><u>📚 Requested Files 👇</u></b>\n\n"
+            cap += "<b><u>📚 Requested Files 👇</u></b>\n\n"
             for file in files:
                 cap += f"<b>📁 <a href='https://telegram.me/{temp.U_NAME}?start=files_{file.file_id}'>[{get_size(file.file_size)}] {file.file_name}\n\n</a></b>"
-
     if imdb and imdb.get('poster'):
         try:
             hehe = await message.reply_photo(photo=imdb.get('poster'), caption=cap, reply_markup=InlineKeyboardMarkup(btn))
