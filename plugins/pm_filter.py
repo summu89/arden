@@ -44,6 +44,72 @@ BUTTONS1 = {}
 BUTTONS2 = {}
 SPELL_CHECK = {}
 FILTER_MODE = {}
+FILTER_TAG_CACHE = {}
+
+
+async def get_filter_tags(chat_id, search_text):
+    cache_key = (chat_id, search_text.lower())
+
+    if cache_key in FILTER_TAG_CACHE:
+        return FILTER_TAG_CACHE[cache_key]
+
+    found_languages = set()
+    found_qualities = set()
+    found_audio = set()
+    found_seasons = set()
+
+    audio_patterns = {
+        "single audio": r"(?<![a-z0-9])single[\s._-]*audio(?![a-z0-9])",
+        "dual audio": r"(?<![a-z0-9])dual[\s._-]*audio(?![a-z0-9])",
+        "multi audio": r"(?<![a-z0-9])multi[\s._-]*audio(?![a-z0-9])"
+    }
+
+    offset = 0
+
+    while True:
+        files, next_offset, _ = await get_search_results(
+            chat_id, search_text, offset=offset, filter=True
+        )
+
+        for file in files:
+            name = f"{file.file_name or ''} {file.caption or ''}"
+
+            for language in LANGUAGES:
+                pattern = r"(?<![a-z])" + re.escape(language) + r"(?![a-z])"
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_languages.add(language)
+
+            for quality in QUALITIES:
+                pattern = r"(?<![a-z0-9])" + re.escape(quality) + r"(?![a-z0-9])"
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_qualities.add(quality)
+
+            for audio_name, pattern in audio_patterns.items():
+                if re.search(pattern, name, re.IGNORECASE):
+                    found_audio.add(audio_name)
+
+            match = re.search(
+                r"(?i)(?:season[\s._-]*0?(\d{1,2})|(?<!\w)s0?(\d{1,2})(?!\d))",
+                name
+            )
+            if match:
+                found_seasons.add(int(match.group(1) or match.group(2)))
+
+        if not next_offset:
+            break
+
+        offset = next_offset
+
+    result = {
+        "languages": found_languages,
+        "qualities": found_qualities,
+        "audio": found_audio,
+        "seasons": found_seasons
+    }
+
+    FILTER_TAG_CACHE[cache_key] = result
+    return result
+
 
 def build_arden_top_buttons(key):
     return [
@@ -53,27 +119,27 @@ def build_arden_top_buttons(key):
                 url="https://t.me/S_u_m_m_uu"
             ),
             InlineKeyboardButton(
-                "✧ sᴇɴᴅ ᴀʟʟ ✧",
+                "◆ sᴇɴᴅ ᴀʟʟ ◆",
                 callback_data=f"sendfiles#{key}"
             )
         ],
         [
             InlineKeyboardButton(
-                "◈ Qᴜᴀʟɪᴛʏ",
+                "◇ Qᴜᴀʟɪᴛʏ",
                 callback_data=f"qualities#{key}"
             ),
             InlineKeyboardButton(
-                "◈ Aᴜᴅɪᴏ",
+                "◇ Aᴜᴅɪᴏ",
                 callback_data=f"audios#{key}"
             )
         ],
         [
             InlineKeyboardButton(
-                "◈ Lᴀɴɢᴜᴀɢᴇs",
+                "◇ Lᴀɴɢᴜᴀɢᴇs",
                 callback_data=f"languages#{key}"
             ),
             InlineKeyboardButton(
-                "◈ Sᴇᴀsᴏɴs",
+                "◇ Sᴇᴀsᴏɴs",
                 callback_data=f"seasons#{key}"
             )
         ]
@@ -407,35 +473,12 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
             show_alert=True
         )
     await query.answer("Checking available languages...")
+
     search_text = search.replace("_", " ")
-    found_languages = set()
-    offset = 0
-
-    while True:
-        files, next_offset, _ = await get_search_results(
-            query.message.chat.id,
-            search_text,
-            offset=offset,
-            filter=True
-        )
-
-        for file in files:
-            name = f"{file.file_name or ''} {file.caption or ''}"
-
-            for language in LANGUAGES:
-                pattern = (
-                    r"(?<![a-z])"
-                    + re.escape(language)
-                    + r"(?![a-z])"
-                )
-
-                if re.search(pattern, name, re.IGNORECASE):
-                    found_languages.add(language)
-
-        if not next_offset:
-            break
-
-        offset = next_offset
+    filter_tags = await get_filter_tags(
+        query.message.chat.id, search_text
+    )
+    found_languages = filter_tags["languages"]
 
     if not found_languages:
         await query.message.reply_text(
@@ -450,7 +493,7 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
     for i in range(0, len(available_languages), 2):
         row = [
             InlineKeyboardButton(
-                text=available_languages[i].title(),
+                text=f"✦ {available_languages[i].title()} ✦",
                 callback_data=f"fl#{available_languages[i].lower()}#{key}"
             )
         ]
@@ -458,7 +501,7 @@ async def languages_cb_handler(client: Client, query: CallbackQuery):
         if i + 1 < len(available_languages):
             row.append(
                 InlineKeyboardButton(
-                    text=available_languages[i + 1].title(),
+                    text=f"✦ {available_languages[i + 1].title()} ✦",
                     callback_data=f"fl#{available_languages[i + 1].lower()}#{key}"
                 )
             )
@@ -676,31 +719,10 @@ async def seasons_cb_handler(client: Client, query: CallbackQuery):
 
     await query.answer("Checking available seasons...")
 
-    offset = 0
-    found_seasons = set()
-
-    while True:
-        files, next_offset, _ = await get_search_results(
-            query.message.chat.id,
-            search_text,
-            offset=offset,
-            filter=True
-        )
-
-        for file in files:
-            name = f"{file.file_name or ''} {file.caption or ''}"
-            match = re.search(
-                r"(?i)(?:season[\s._-]*0?(\d{1,2})|(?<!\w)s0?(\d{1,2})(?!\d))",
-                name
-            )
-            if match:
-                season_number = int(match.group(1) or match.group(2))
-                found_seasons.add(season_number)
-
-        if not next_offset:
-            break
-
-        offset = next_offset
+    filter_tags = await get_filter_tags(
+        query.message.chat.id, search_text
+    )
+    found_seasons = filter_tags["seasons"]
 
     for season_number in sorted(found_seasons):
         btn.append([
@@ -876,30 +898,11 @@ async def qualities_cb_handler(client: Client, query: CallbackQuery):
     await query.answer("Checking available qualities...")
 
     search_text = search.replace("_", " ")
-    found_qualities = set()
-    offset = 0
 
-    while True:
-        files, next_offset, _ = await get_search_results(
-            query.message.chat.id,
-            search_text,
-            offset=offset,
-            filter=True
-        )
-
-        for file in files:
-            name = f"{file.file_name or ''} {file.caption or ''}"
-
-            for quality in QUALITIES:
-                pattern = r"(?<![a-z0-9])" + re.escape(quality) + r"(?![a-z0-9])"
-
-                if re.search(pattern, name, re.IGNORECASE):
-                    found_qualities.add(quality)
-
-        if not next_offset:
-            break
-
-        offset = next_offset
+    filter_tags = await get_filter_tags(
+        query.message.chat.id, search_text
+    )
+    found_qualities = filter_tags["qualities"]
 
     if not found_qualities:
         await query.message.reply_text(
@@ -982,34 +985,10 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
 
     search_text = search.replace("_", " ")
 
-    audio_types = {
-        "single audio": r"(?<![a-z0-9])single[\s._-]*audio(?![a-z0-9])",
-        "dual audio": r"(?<![a-z0-9])dual[\s._-]*audio(?![a-z0-9])",
-        "multi audio": r"(?<![a-z0-9])multi[\s._-]*audio(?![a-z0-9])"
-    }
-
-    found_audio = set()
-    offset = 0
-
-    while True:
-        files, next_offset, _ = await get_search_results(
-            query.message.chat.id,
-            search_text,
-            offset=offset,
-            filter=True
-        )
-
-        for file in files:
-            name = f"{file.file_name or ''} {file.caption or ''}"
-
-            for audio_name, pattern in audio_types.items():
-                if re.search(pattern, name, re.IGNORECASE):
-                    found_audio.add(audio_name)
-
-        if not next_offset:
-            break
-
-        offset = next_offset
+    filter_tags = await get_filter_tags(
+        query.message.chat.id, search_text
+    )
+    found_audio = filter_tags["audio"]
 
     if not found_audio:
         await query.message.reply_text(
@@ -1019,7 +998,7 @@ async def audios_cb_handler(client: Client, query: CallbackQuery):
 
     btn = []
 
-    for audio_name in audio_types:
+    for audio_name in sorted(found_audio):
         if audio_name in found_audio:
             btn.append([
                 InlineKeyboardButton(
@@ -3339,7 +3318,7 @@ async def auto_filter(client, msg, spoll=False):
                 "<b>✦ A R D E N  M O V I E  Z O N E ✦</b>\n\n"
                 + cap
                 + "\n\n<b>━━━━━━━━━━━━━━━━━━</b>\n"
-                + "<b>✦ POWERED BY JB CORPORATION ✦</b>\n\n"
+                + "<b>✦ POWERED BY <a href='https://t.me/jb_corporatioonn'>JB CORPORATION</a> ✦</b>\n\n"
                 + "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
             )
     else:
@@ -3349,7 +3328,7 @@ async def auto_filter(client, msg, spoll=False):
                 f"<b>🎬 Results for:</b> {search}\n"
                 f"<b>📁 Total results:</b> {total_results}\n\n"
                 "<b>━━━━━━━━━━━━━━━━━━</b>\n"
-                "<b>✦ POWERED BY JB CORPORATION ✦</b>\n\n"
+                "<b>✦ POWERED BY <a href='https://t.me/jb_corporatioonn'>JB CORPORATION</a> ✦</b>\n\n"
                 "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
             )
         else:
