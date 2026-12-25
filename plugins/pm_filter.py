@@ -115,31 +115,31 @@ def build_arden_top_buttons(key):
     return [
         [
             InlineKeyboardButton(
-                "✦ ᴘʀᴇᴍɪᴜᴍ ✦",
+                "👑  PREMIUM",
                 url="https://t.me/S_u_m_m_uu"
             ),
             InlineKeyboardButton(
-                "◆ sᴇɴᴅ ᴀʟʟ ◆",
+                "🚀  SEND ALL",
                 callback_data=f"sendfiles#{key}"
             )
         ],
         [
             InlineKeyboardButton(
-                "◇ Qᴜᴀʟɪᴛʏ",
+                "🎬  QUALITY",
                 callback_data=f"qualities#{key}"
             ),
             InlineKeyboardButton(
-                "◇ Aᴜᴅɪᴏ",
+                "🎧  AUDIO",
                 callback_data=f"audios#{key}"
             )
         ],
         [
             InlineKeyboardButton(
-                "◇ Lᴀɴɢᴜᴀɢᴇs",
+                "🌐  LANGUAGES",
                 callback_data=f"languages#{key}"
             ),
             InlineKeyboardButton(
-                "◇ Sᴇᴀsᴏɴs",
+                "📺  SEASONS",
                 callback_data=f"seasons#{key}"
             )
         ]
@@ -3207,7 +3207,7 @@ async def auto_filter(client, msg, spoll=False):
         btn.extend([
             [
                 InlineKeyboardButton(
-                    text=f"[{get_size(file.file_size)}] {file.file_name}",
+                    text=f"📥 {file.file_name[:38]} [{get_size(file.file_size)}]",
                     callback_data=f'{pre}#{file.file_id}'
                 )
             ]
@@ -3277,50 +3277,74 @@ async def auto_filter(client, msg, spoll=False):
     time_difference = timedelta(hours=cur_time.hour, minutes=cur_time.minute, seconds=(cur_time.second+(cur_time.microsecond/1000000))) - timedelta(hours=curr_time.hour, minutes=curr_time.minute, seconds=(curr_time.second+(curr_time.microsecond/1000000)))
     remaining_seconds = "{:.2f}".format(time_difference.total_seconds())
     TEMPLATE = script.IMDB_TEMPLATE_TXT
+
     if imdb:
-        cap = TEMPLATE.format(
-            query=search,
-            title=imdb['title'],
-            votes=imdb['votes'],
-            aka=imdb["aka"],
-            seasons=imdb["seasons"],
-            box_office=imdb['box_office'],
-            localized_title=imdb['localized_title'],
-            kind=imdb['kind'],
-            imdb_id=imdb["imdb_id"],
-            cast=imdb["cast"],
-            runtime=imdb["runtime"],
-            countries=imdb["countries"],
-            certificates=imdb["certificates"],
-            languages=imdb["languages"],
-            director=imdb["director"],
-            writer=imdb["writer"],
-            producer=imdb["producer"],
-            composer=imdb["composer"],
-            cinematographer=imdb["cinematographer"],
-            music_team=imdb["music_team"],
-            distributors=imdb["distributors"],
-            release_date=imdb['release_date'],
-            year=imdb['year'],
-            genres=imdb['genres'],
-            poster=imdb['poster'],
-            plot=imdb['plot'],
-            rating=imdb['rating'],
-            url=imdb['url'],
-            **locals()
-        )
-        if not settings["button"]:
+        if settings["button"]:
+            genres = str(imdb.get("genres") or "N/A")
+            genre_tags = []
+
+            for genre in genres.split(","):
+                genre = genre.strip()
+                if not genre:
+                    continue
+
+                if genre.lower() == "comedy":
+                    genre_tags.append(f"🔵 {genre}")
+                elif genre.lower() == "drama":
+                    genre_tags.append(f"🟣 {genre}")
+                else:
+                    genre_tags.append(f"✨ {genre}")
+
+            cap = (
+                "<b>✦ A R D E N  M O V I E  Z O N E ✦</b>\n\n"
+                f"<b>🎬 {imdb.get('title') or search}</b>\n\n"
+                f"📅 <b>YEAR:</b> {imdb.get('year') or 'N/A'}\n"
+                f"🎭 <b>GENRE:</b> {' | '.join(genre_tags) or 'N/A'}\n"
+                f"🌐 <b>LANGUAGE:</b> {imdb.get('languages') or 'N/A'}\n"
+                f"⭐ <b>IMDb:</b> {imdb.get('rating') or 'N/A'}/10\n"
+                f"📺 <b>SEASONS:</b> {imdb.get('seasons') or 'N/A'}\n\n"
+                f"📖 <b>STORY</b>\n"
+                f"<blockquote>{str(imdb.get('plot') or 'No description available.')[:450]}</blockquote>\n\n"
+                f"🔎 <b>SEARCH:</b> {search}\n\n"
+                "<b>━━━━━━━━━━━━━━━━━━</b>\n"
+                "<b>✦ POWERED BY <a href='https://t.me/jb_corporatioonn'>JB CORPORATION</a> ✦</b>\n\n"
+                "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
+            )
+        else:
+            cap = TEMPLATE.format(
+                query=search,
+                title=imdb['title'],
+                votes=imdb['votes'],
+                aka=imdb["aka"],
+                seasons=imdb["seasons"],
+                box_office=imdb['box_office'],
+                localized_title=imdb['localized_title'],
+                kind=imdb['kind'],
+                imdb_id=imdb["imdb_id"],
+                cast=imdb["cast"],
+                runtime=imdb["runtime"],
+                countries=imdb["countries"],
+                certificates=imdb["certificates"],
+                languages=imdb["languages"],
+                director=imdb["director"],
+                writer=imdb["writer"],
+                producer=imdb["producer"],
+                composer=imdb["composer"],
+                cinematographer=imdb["cinematographer"],
+                music_team=imdb["music_team"],
+                distributors=imdb["distributors"],
+                release_date=imdb['release_date'],
+                year=imdb['year'],
+                genres=imdb['genres'],
+                poster=imdb['poster'],
+                plot=imdb['plot'],
+                rating=imdb['rating'],
+                url=imdb['url'],
+                **locals()
+            )
             cap += "<b>\n\n<u>📚 Requested Files 👇</u></b>\n"
             for file in files:
                 cap += f"<b>\n📁 <a href='https://telegram.me/{temp.U_NAME}?start=files_{file.file_id}'>[{get_size(file.file_size)}] {file.file_name}\n</a></b>"
-        else:
-            cap = (
-                "<b>✦ A R D E N  M O V I E  Z O N E ✦</b>\n\n"
-                + cap
-                + "\n\n<b>━━━━━━━━━━━━━━━━━━</b>\n"
-                + "<b>✦ POWERED BY <a href='https://t.me/jb_corporatioonn'>JB CORPORATION</a> ✦</b>\n\n"
-                + "<i>⚠️ This message will be automatically deleted after 5 minutes.</i>"
-            )
     else:
         if settings["button"]:
             cap = (
@@ -3356,7 +3380,7 @@ async def auto_filter(client, msg, spoll=False):
             hmm = await message.reply_photo(photo=poster, caption=cap, reply_markup=InlineKeyboardMarkup(btn))
             await m.delete()
             try:
-               if settings['auto_delete']:
+                if settings['auto_delete']:
                     await asyncio.sleep(300)
                     m=await message.reply_text("🔎")
                     await hmm.delete()
